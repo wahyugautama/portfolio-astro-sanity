@@ -23,11 +23,11 @@ const {
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
 
-    <ClientRouter />
+    <ClientRouter fallback="swap" />
   </head>
 
   <body>
-    <header class="site-header" transition:persist>
+    <header class="site-header">
       <a href="/" class="brand">Sandikala Studio</a>
 
       <nav aria-label="Main navigation">
@@ -36,13 +36,15 @@ const {
         <a href="/about">About</a>
         <a href="/contact">Contact</a>
       </nav>
+
+      <div class="scroll-progress" data-scroll-progress></div>
     </header>
 
-    <div class="page-transition" transition:name="page">
+    <div class="page-transition">
       <slot />
     </div>
 
-    <footer class="site-footer" transition:persist>
+    <footer class="site-footer">
       <p>© {new Date().getFullYear()} Sandikala Studio</p>
 
       <div>
@@ -56,5 +58,18 @@ const {
         </a>
       </div>
     </footer>
+
+    <div class="page-transition-overlay" data-page-transition></div>
+
+    <script>
+      import { initAnimateOnView } from "../lib/animations/animateOnView";
+      import { initPageTransition } from "../lib/animations/pageTransition";
+      import { initScrollProgress } from "../lib/scrollProgress";
+
+      initPageTransition({
+        onReveal: initAnimateOnView,
+      });
+      initScrollProgress();
+    </script>
   </body>
 </html>
