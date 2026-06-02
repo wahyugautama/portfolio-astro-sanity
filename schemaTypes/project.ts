@@ -45,6 +45,17 @@ export const project = defineType({
       of: [{type: 'string'}],
     }),
     defineField({
+      name: 'technologies',
+      title: 'Technologies',
+      type: 'array',
+      of: [
+        {
+          type: 'reference',
+          to: [{type: 'technology'}],
+        },
+      ],
+    }),
+    defineField({
       name: 'coverImage',
       title: 'Cover Image',
       type: 'image',
