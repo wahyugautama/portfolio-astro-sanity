@@ -3,6 +3,17 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { sanityClient } from "sanity:client";
 import { urlFor } from "../../lib/sanityImage";
 
+type Technology = {
+  _id: string;
+  name: string;
+  slug?: {
+    current: string;
+  };
+  description?: string;
+  website?: string;
+  icon?: any;
+};
+
 type Project = {
   title: string;
   slug: {
@@ -12,6 +23,7 @@ type Project = {
   year?: number;
   industry?: string;
   services?: string[];
+  technologies?: Technology[];
   summary?: string;
   coverImage?: any;
   featured?: boolean;
@@ -25,6 +37,14 @@ const projects: Project[] = await sanityClient.fetch(`
     year,
     industry,
     services,
+    technologies[]->{
+      _id,
+      name,
+      slug,
+      description,
+      website,
+      icon
+    },
     summary,
     coverImage,
     featured
@@ -68,6 +88,14 @@ const projects: Project[] = await sanityClient.fetch(`
                 <ul>
                   {project.services.map((service) => (
                     <li>{service}</li>
+                  ))}
+                </ul>
+              )}
+
+              {project.technologies?.length > 0 && (
+                <ul>
+                  {project.technologies.map((technology) => (
+                    <li>{technology.name}</li>
                   ))}
                 </ul>
               )}

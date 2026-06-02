@@ -1,48 +1,84 @@
 ---
-import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 
 type Props = {
   title?: string;
   description?: string;
-  theme?: "light" | "dark";
 };
 
 const {
   title = "Sandikala Studio",
   description = "Design-led websites and custom Webflow development for brands that refuse to feel generic.",
-  theme = "light",
 } = Astro.props;
+
+const pathname = Astro.url.pathname;
+const namespace =
+  pathname
+    .replace(/^\/+|\/+$/g, "")
+    .replace(/[^a-z0-9]+/gi, "-")
+    .toLowerCase() || "home";
+
+function isActiveRoute(href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 ---
 
 <!doctype html>
-<html lang="en" data-theme={theme}>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <title>{title}</title>
-
-    <ClientRouter fallback="swap" />
   </head>
 
-  <body>
+  <body data-barba="wrapper">
     <header class="site-header">
       <a href="/" class="brand">Sandikala Studio</a>
 
       <nav aria-label="Main navigation">
-        <a href="/work">Work</a>
-        <a href="/blog">Blog</a>
-        <a href="/about">About</a>
-        <a href="/contact">Contact</a>
+        <a
+          href="/work"
+          data-nav-link
+          aria-current={isActiveRoute("/work") ? "page" : undefined}>Work</a
+        >
+        <a
+          href="/blog"
+          data-nav-link
+          aria-current={isActiveRoute("/blog") ? "page" : undefined}>Blog</a
+        >
+        <a
+          href="/about"
+          data-nav-link
+          aria-current={isActiveRoute("/about") ? "page" : undefined}>About</a
+        >
+        <a
+          href="/contact"
+          data-nav-link
+          aria-current={isActiveRoute("/contact") ? "page" : undefined}
+          >Contact</a
+        >
       </nav>
 
       <div class="scroll-progress" data-scroll-progress></div>
     </header>
 
-    <div class="page-transition">
-      <slot />
-    </div>
+    <main
+      class="page-transition"
+      data-barba="container"
+      data-barba-namespace={namespace}
+    >
+      <div class="content__wrapper">
+        <slot />
+      </div>
+    </main>
 
     <footer class="site-footer">
       <p>© {new Date().getFullYear()} Sandikala Studio</p>
@@ -59,17 +95,14 @@ const {
       </div>
     </footer>
 
-    <div class="page-transition-overlay" data-page-transition></div>
-
     <script>
       import { initAnimateOnView } from "../lib/animations/animateOnView";
-      import { initPageTransition } from "../lib/animations/pageTransition";
       import { initScrollProgress } from "../lib/scrollProgress";
+      import { initPageTransitions } from "../scripts/pageTransitions";
 
-      initPageTransition({
-        onReveal: initAnimateOnView,
-      });
+      initAnimateOnView();
       initScrollProgress();
+      initPageTransitions();
     </script>
   </body>
 </html>

@@ -1,9 +1,9 @@
 import { gsap } from "gsap";
 
 const TRANSITION_CONFIG = {
-  color: "#ff0000",
-  duration: 0.7,
-  ease: "power4.inOut",
+  color: "#000",
+  duration: 0.75,
+  ease: "expo.inOut",
 };
 
 let activeController: AbortController | undefined;
@@ -104,7 +104,9 @@ export function initPageTransition(options: PageTransitionOptions = {}) {
     afterPaint(() => options.onReveal?.());
   }
 
-  const handleBeforePreparation = (event: DocumentEventMap["astro:before-preparation"]) => {
+  const handleBeforePreparation = (
+    event: DocumentEventMap["astro:before-preparation"],
+  ) => {
     const originalLoader = event.loader;
 
     event.loader = async () => {
@@ -124,9 +126,13 @@ export function initPageTransition(options: PageTransitionOptions = {}) {
     });
   };
 
-  document.addEventListener("astro:before-preparation", handleBeforePreparation, {
-    signal,
-  });
+  document.addEventListener(
+    "astro:before-preparation",
+    handleBeforePreparation,
+    {
+      signal,
+    },
+  );
   document.addEventListener("astro:after-swap", handleAfterSwap, { signal });
   document.addEventListener("astro:page-load", handlePageLoad, { signal });
 }

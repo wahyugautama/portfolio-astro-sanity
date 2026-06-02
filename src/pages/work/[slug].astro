@@ -7,12 +7,24 @@ type ProjectPath = {
   slug: string;
 };
 
+type Technology = {
+  _id: string;
+  name: string;
+  slug?: {
+    current: string;
+  };
+  description?: string;
+  website?: string;
+  icon?: any;
+};
+
 type Project = {
   title: string;
   client?: string;
   year?: number;
   industry?: string;
   services?: string[];
+  technologies?: Technology[];
   summary?: string;
   coverImage?: any;
 };
@@ -41,6 +53,14 @@ const project: Project | null = await sanityClient.fetch(
     year,
     industry,
     services,
+    technologies[]->{
+      _id,
+      name,
+      slug,
+      description,
+      website,
+      icon
+    },
     summary,
     coverImage
   }
@@ -99,6 +119,19 @@ if (!project) {
             <ul>
               {project.services.map((service) => (
                 <li>{service}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      {
+        project.technologies?.length > 0 && (
+          <div>
+            <p>Technologies</p>
+            <ul>
+              {project.technologies.map((technology) => (
+                <li>{technology.name}</li>
               ))}
             </ul>
           </div>
