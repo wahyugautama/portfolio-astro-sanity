@@ -54,10 +54,6 @@ a:hover {
   opacity: 0.6;
 }
 
-[data-animate] {
-  opacity: 0;
-}
-
 .button {
   display: inline-flex;
   width: fit-content;
@@ -93,33 +89,6 @@ a:hover {
   background: red;
   transform: scaleX(0);
   transform-origin: left center;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-.page-transition {
-  background: var(--bg);
-  color: var(--text);
-  transform-origin: center center;
-  will-change: transform, opacity, clip-path;
-}
-
-.content__wrapper {
-  min-height: 100%;
-  will-change: transform;
-}
-
-.is-transitioning {
-  cursor: progress;
-}
-
-.is-transitioning .site-header,
-.is-transitioning .site-footer {
-  pointer-events: none;
 }
 
 .brand {

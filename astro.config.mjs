@@ -5,6 +5,7 @@ import { loadEnv } from "vite";
 const env = loadEnv(process.env.NODE_ENV || "development", process.cwd(), "");
 
 export default defineConfig({
+  site: env.SITE_URL || "https://sandikalastudio.com",
   integrations: [
     sanity({
       projectId: env.SANITY_PROJECT_ID,

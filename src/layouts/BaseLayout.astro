@@ -4,19 +4,46 @@ import "../styles/global.css";
 type Props = {
   title?: string;
   description?: string;
+  image?: string;
+  canonical?: string;
+  type?: "website" | "article";
+  noindex?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
 };
 
 const {
   title = "Sandikala Studio",
   description = "Design-led websites and custom Webflow development for brands that refuse to feel generic.",
+  image,
+  canonical,
+  type = "website",
+  noindex = false,
+  publishedTime,
+  modifiedTime,
 } = Astro.props;
 
 const pathname = Astro.url.pathname;
-const namespace =
-  pathname
-    .replace(/^\/+|\/+$/g, "")
-    .replace(/[^a-z0-9]+/gi, "-")
-    .toLowerCase() || "home";
+const siteUrl = Astro.site || new URL("https://sandikalastudio.com");
+const canonicalUrl = new URL(canonical || pathname, siteUrl).toString();
+const imageUrl = image ? new URL(image, siteUrl).toString() : undefined;
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Sandikala Studio",
+  url: new URL("/", siteUrl).toString(),
+  email: "hello@sandikalastudio.com",
+};
+const pageSchema = {
+  "@context": "https://schema.org",
+  "@type": type === "article" ? "Article" : "WebPage",
+  name: title,
+  description,
+  url: canonicalUrl,
+  ...(imageUrl ? { image: imageUrl } : {}),
+  ...(publishedTime ? { datePublished: publishedTime } : {}),
+  ...(modifiedTime ? { dateModified: modifiedTime } : {}),
+};
 
 function isActiveRoute(href: string) {
   if (href === "/") return pathname === "/";
@@ -29,17 +56,33 @@ function isActiveRoute(href: string) {
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
     <meta name="viewport" content="width=device-width" />
+    <link rel="canonical" href={canonicalUrl} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <meta property="og:site_name" content="Sandikala Studio" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    <meta name="twitter:card" content={imageUrl ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {imageUrl && <meta name="twitter:image" content={imageUrl} />}
+    <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
     <title>{title}</title>
   </head>
 
-  <body data-barba="wrapper">
+  <body>
     <header class="site-header">
       <a href="/" class="brand">Sandikala Studio</a>
 
@@ -70,15 +113,7 @@ function isActiveRoute(href: string) {
       <div class="scroll-progress" data-scroll-progress></div>
     </header>
 
-    <main
-      class="page-transition"
-      data-barba="container"
-      data-barba-namespace={namespace}
-    >
-      <div class="content__wrapper">
-        <slot />
-      </div>
-    </main>
+    <slot />
 
     <footer class="site-footer">
       <p>© {new Date().getFullYear()} Sandikala Studio</p>
@@ -96,13 +131,9 @@ function isActiveRoute(href: string) {
     </footer>
 
     <script>
-      import { initAnimateOnView } from "../lib/animations/animateOnView";
       import { initScrollProgress } from "../lib/scrollProgress";
-      import { initPageTransitions } from "../scripts/pageTransitions";
 
-      initAnimateOnView();
       initScrollProgress();
-      initPageTransitions();
     </script>
   </body>
 </html>

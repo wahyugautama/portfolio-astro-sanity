@@ -71,11 +71,16 @@ const project: Project | null = await sanityClient.fetch(
 if (!project) {
   return Astro.redirect("/404");
 }
+
+const pageImage = project.coverImage
+  ? urlFor(project.coverImage).width(1200).height(630).url()
+  : undefined;
 ---
 
 <BaseLayout
   title={`${project.title} | Sandikala Studio`}
   description={project.summary || project.title}
+  image={pageImage}
 >
   <main class="work-detail-page">
     <a href="/work">← Back to work</a>

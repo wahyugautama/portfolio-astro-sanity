@@ -69,11 +69,17 @@ const formatDate = (dateString: string) => {
 
 const pageTitle = post.seoTitle || post.title;
 const pageDescription = post.seoDescription || post.excerpt || post.title;
+const pageImage = post.mainImage
+  ? urlFor(post.mainImage).width(1200).height(630).url()
+  : undefined;
 ---
 
 <BaseLayout
   title={`${pageTitle} | Sandikala Studio`}
   description={pageDescription}
+  image={pageImage}
+  type="article"
+  publishedTime={post.publishedAt}
 >
   <main class="blog-post-page">
     <a href="/blog">← Back to blog</a>
